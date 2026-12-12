@@ -137,7 +137,7 @@ const r2Src = (filename) => `${VIDEO_BASE}/${encodeURIComponent(filename)}`;
 const WORK_ITEMS = [
   { id: "hlm", title: "Humanity’s Last Machine", video: r2Src("HLM-compressed.mp4"), ratio: "3416 / 1712", link: "https://humanityslastmachine.com", zoom: true },
   { id: "wmzt", title: "World Model Deep-Dive", video: r2Src("wmzt-compressed.mp4"), ratio: "3360 / 1790", link: "mailto:noorunalam@gmail.com", requestAccess: true },
-  { id: "mtc", title: "MTC", video: r2Src("MTC-compressed.mp4"), ratio: "1920 / 1080", link: "https://mtc.so" },
+  { id: "mtc", title: "MTC", video: r2Src("MTC-compressed.mp4"), ratio: "1920 / 1080", link: "https://mtc.so", startAt: 6.5 },
   { id: "pace", title: "Pace V3 Launch Video", video: r2Src("PACE-cpmpressed.mp4"), ratio: "3840 / 2160", link: "https://withpace.com/", zoom: true, sound: true },
   { id: "ziptero", title: "Ziptero (launching soon)", video: r2Src("Ziptero-compressed.mp4"), ratio: "3416 / 1682", pixelate: true, comingSoon: true },
 ];
@@ -576,13 +576,33 @@ function ZoomableVideo({ item }) {
 function PlainWorkVideo({ item }) {
   const videoRef = useAutoplayInView();
 
+  // Optional startAt: begin (and loop back) from that second instead of 0.
+  useEffect(() => {
+    if (!item.startAt) return;
+    const video = videoRef.current;
+    const seekToStart = () => {
+      video.currentTime = item.startAt;
+    };
+    const onEnded = () => {
+      video.currentTime = item.startAt;
+      video.play().catch(() => {});
+    };
+    if (video.readyState >= 1) seekToStart();
+    video.addEventListener("loadedmetadata", seekToStart);
+    video.addEventListener("ended", onEnded);
+    return () => {
+      video.removeEventListener("loadedmetadata", seekToStart);
+      video.removeEventListener("ended", onEnded);
+    };
+  }, [item.startAt]);
+
   return (
     <video
       ref={videoRef}
       className="work-card__video"
       src={item.video}
       muted
-      loop
+      loop={!item.startAt}
       playsInline
       preload="auto"
       aria-label={item.title}
