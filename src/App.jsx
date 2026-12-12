@@ -281,7 +281,7 @@ function MorphingRole() {
 
     // The hitbox is pinned to the rest-state width so the hover boundary
     // never moves — the visible text is still free to collapse and let
-    // "based in SF/NJ" slide in behind it, but a cursor sitting right at the
+    // "based in SF/NY" slide in behind it, but a cursor sitting right at the
     // original edge can't fall outside a shrinking box and bounce.
     const measure = () => {
       if (!hoveredRef.current) setHitboxWidth(el.getBoundingClientRect().width);
@@ -452,7 +452,7 @@ function Hero() {
   return (
     <section className="hero">
       <h1 className="hero__line">
-        I’m <NoorPopup />, a <MorphingRole /><br className="hero__break" aria-hidden="true" /> based in SF/NJ
+        I’m <NoorPopup />, a <MorphingRole /><br className="hero__break" aria-hidden="true" /> based in SF/NY
       </h1>
     </section>
   );
